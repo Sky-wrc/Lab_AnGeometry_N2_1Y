@@ -1,4 +1,4 @@
-#include <cmath>
+#include <chrono>
 #include <cstdio>
 #include <iostream>
 
@@ -29,7 +29,7 @@ void addCubeMesh(Object<double>& object) {
 }
 
 void cubePose(int frame, int frameCount, double& scale, double& angle) {
-    double fullTurn = std::acos(-1.0) * 2.0;
+    const double fullTurn = pi * 2.0;
     double scaleStart = 0.5;
     double scaleEnd = 1.5;
     int growCount = frameCount / 3;
@@ -63,27 +63,35 @@ int testCube(int a, int frameCount, double cameraX, double cameraY, double camer
     }
     if (clearFramesFolder("frames") == 0)
         return 0;
+    setGifFileName("rotatingCube.gif");
 
     Object<double> object;
     addCubeMesh(object);
-    Matrix<int> pixels(a, a * 3);
+    Matrix<int> colourBuffer(a, a * 3);
     Matrix<double> depthBuffer(a, a);
     double side = a;
+    std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
     for (int frame = 0; frame < frameCount; frame++) {
-        clearFrame(pixels, depthBuffer, a);
+        clearFrame(colourBuffer, depthBuffer, a);
         double scale;
         double angle;
         cubePose(frame, frameCount, scale, angle);
         object.setScale(scale, scale, scale);
         object.setRotation(0.0, angle, 0.0);
         Mesh<double> screen = mvpPipeline(object, side, side, cameraX, cameraY, cameraZ, lookX, lookY, lookZ);
-        if (drawMeshEdges(pixels, depthBuffer, a, screen) == 0)
+        if (drawMeshEdges(colourBuffer, depthBuffer, a, screen) == 0)
             return 0;
         char fileName[64];
-        std::snprintf(fileName, sizeof(fileName), "frames/frame_%03d.png", frame);
-        if (makeFrame(pixels, a, fileName) == 0)
+        std::snprintf(fileName, sizeof(fileName), "frames/frame_%03d.ppm", frame);
+        if (makeFrame(colourBuffer, a, fileName) == 0)
             return 0;
     }
-    std::cout << "saved " << frameCount << " frames into frames\n";
+    std::chrono::steady_clock::time_point finished = std::chrono::steady_clock::now();
+    double milliseconds = std::chrono::duration<double, std::milli>(finished - started).count();
+    std::cout << "--Render Info:-- \n";
+    std::cout << "frames: " << frameCount << "\n";
+    std::cout << "triangles: " << object.mesh().faceCount() << "\n";
+    std::cout << "Average time per frame: " << milliseconds / frameCount << " ms\n";
+    std::cout << "gif file: " << gifFileName() << "\n";
     return 1;
 }

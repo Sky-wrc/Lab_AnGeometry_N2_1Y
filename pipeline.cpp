@@ -1,8 +1,9 @@
-#define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "lab2_angem.hpp"
 
 #include <cmath>
 #include <iostream>
+
+const double pi = std::acos(-1.0);
 
 //
 template <typename T>
@@ -46,8 +47,7 @@ Matrix<T> createProjectionMatrix(T screenWidth, T screenHeight) {
         return Matrix<T>(4, 4);
     }
     T aspect = screenWidth / screenHeight;
-    T pi = std::acos(T(-1));
-    return Matrix<T>::perspective4(pi / T(2), aspect, T(1), T(10));
+    return Matrix<T>::perspective4(T(pi) / T(2), aspect, T(1), T(10));
 }
 
 template <typename T>
@@ -57,14 +57,6 @@ Mesh<T> mvpPipeline(Object<T>& object, T screenWidth, T screenHeight, T cameraX,
     Matrix<T> model = object.modelMatrix();
     Matrix<T> view = createViewMatrix<T>(cameraX, cameraY, cameraZ, lookX, lookY, lookZ);
     Matrix<T> projection = createProjectionMatrix<T>(screenWidth, screenHeight);
-    if (model.rows() != 4 || model.cols() != 4 || view.rows() != 4 || view.cols() != 4 || projection.rows() != 4 || projection.cols() != 4) {
-        std::cout << "MVP matrices must be 4x4\n";
-        return screenMesh;
-    }
-    if (screenWidth == T(0) || screenHeight == T(0)) {
-        std::cout << "screen size is zero\n";
-        return screenMesh;
-    }
     for (size_t i = 0; i < mesh.vertexCount(); i++) {
         PointVector<T> position = mesh.vertex(i).position;
         PointVector<T> normal = mesh.vertex(i).normal;

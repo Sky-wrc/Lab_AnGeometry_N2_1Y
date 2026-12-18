@@ -1,16 +1,13 @@
+#include <cstdio>
 #include <iostream>
 
 #include "lab2_angem.hpp"
-
-void dropRestOfLine() {
-    std::cin.ignore(100000, '\n');
-}
 
 bool readYes() {
     char answer;
     if (!(std::cin >> answer))
         return false;
-    dropRestOfLine();
+    std::cin.ignore(100000, '\n');
     switch (answer) {
     case 'y':
     case 'Y':
@@ -31,10 +28,10 @@ void askToChangeThree(const char* label, double& x, double& y, double& z) {
     if (!(std::cin >> nextX >> nextY >> nextZ)) {
         std::cout << "Could not read three numbers, previous value kept\n";
         std::cin.clear();
-        dropRestOfLine();
+        std::cin.ignore(100000, '\n');
         return;
     }
-    dropRestOfLine();
+    std::cin.ignore(100000, '\n');
     x = nextX;
     y = nextY;
     z = nextZ;
@@ -42,11 +39,12 @@ void askToChangeThree(const char* label, double& x, double& y, double& z) {
 
 void showMenu() {
     std::cout << "Main menu\n";
-    std::cout << "1. Render the rotating triangle\n";
-    std::cout << "2. Change camera position\n";
-    std::cout << "3. Change look direction\n";
-    std::cout << "4. Create gif file from frames\n";
+    std::cout << "1. Change camera position\n";
+    std::cout << "2. Change look direction\n";
+    std::cout << "3. Clear the frames folder\n";
+    std::cout << "4. Render the rotating triangle\n";
     std::cout << "5. Render the cube\n";
+    std::cout << "6. Create gif file from frames\n";
     std::cout << "0. Exit\n";
     std::cout << "Choice: ";
 }
@@ -69,37 +67,51 @@ int main() {
                 return 0;
             std::cout << "No such menu item\n";
             std::cin.clear();
-            dropRestOfLine();
+            std::cin.ignore(100000, '\n');
             continue;
         }
-        dropRestOfLine();
+        std::cin.ignore(100000, '\n');
         switch (choice) {
         case 1:
+            askToChangeThree("Camera position", cameraX, cameraY, cameraZ);
+            break;
+        case 2:
+            askToChangeThree("Look direction", lookX, lookY, lookZ);
+            break;
+        case 3:
+        {
+            if (clearFramesFolder("frames") == 0)
+                return 1;
+            std::cout << "frames folder cleared\n";
+            break;
+        }
+       case 4:
             if (testRotatingTriangle(256, 36, cameraX, cameraY, cameraZ, lookX, lookY, lookZ) == 0)
                 return 1;
             break;
-        case 2:
-            askToChangeThree("Camera position", cameraX, cameraY, cameraZ);
-            break;
-        case 3:
-            askToChangeThree("Look direction", lookX, lookY, lookZ);
-            break;
-        case 4:
-        {
-            if (std::system("ffmpeg -y -framerate 12 -i frames/frame_%03d.png -vf palettegen -update 1 frames/palette.png") != 0) {
-                std::cout << "ffmpeg did not build the palette\n";
-                return 1;
-            }
-            if (std::system("ffmpeg -y -framerate 12 -i frames/frame_%03d.png -i frames/palette.png -lavfi paletteuse -loop 0 rotatingCube.gif") != 0) {
-                std::cout << "ffmpeg did not write the gif\n";
-                return 1;
-            }
-            break;
-        }
         case 5:
             if (testCube(256, 180, cameraX, cameraY, cameraZ, lookX, lookY, lookZ) == 0)
                 return 1;
             break;
+        case 6:
+        {
+            if (gifFileName()[0] == '\0') {
+                std::cout << "gif name was not set\n";
+                break;
+            }
+            if (std::system("ffmpeg -y -framerate 12 -i frames/frame_%03d.ppm -vf palettegen -update 1 frames/palette.png") != 0) {
+                std::cout << "ffmpeg did not build the palette\n";
+                return 1;
+            }
+            char gifCommand[256];
+            std::snprintf(gifCommand, sizeof(gifCommand), "ffmpeg -y -framerate 12 -i frames/frame_%%03d.ppm -i frames/palette.png -lavfi paletteuse -loop 0 %s", gifFileName());
+            if (std::system(gifCommand) != 0) {
+                std::cout << "ffmpeg did not write the gif\n";
+                return 1;
+            }
+            std::cout << "gif saved as " << gifFileName() << "\n";
+            break;
+        }
         case 0:
             return 0;
         default:
