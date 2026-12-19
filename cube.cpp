@@ -70,6 +70,20 @@ int testCube(int a, int frameCount, double cameraX, double cameraY, double camer
     Matrix<int> colourBuffer(a, a * 3);
     Matrix<double> depthBuffer(a, a);
     double side = a;
+    const int faceColours[12][3] = {
+        {176, 196, 216},
+        {176, 196, 216},
+        {216, 176, 156},
+        {216, 176, 156},
+        {168, 196, 168},
+        {168, 196, 168},
+        {196, 176, 206},
+        {196, 176, 206},
+        {206, 206, 156},
+        {206, 206, 156},
+        {156, 186, 196},
+        {156, 186, 196}
+    };
     std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
     for (int frame = 0; frame < frameCount; frame++) {
         clearFrame(colourBuffer, depthBuffer, a);
@@ -79,7 +93,7 @@ int testCube(int a, int frameCount, double cameraX, double cameraY, double camer
         object.setScale(scale, scale, scale);
         object.setRotation(0.0, angle, 0.0);
         Mesh<double> screen = mvpPipeline(object, side, side, cameraX, cameraY, cameraZ, lookX, lookY, lookZ);
-        if (drawMeshEdges(colourBuffer, depthBuffer, a, screen) == 0)
+        if (drawMeshEdges(colourBuffer, depthBuffer, a, screen, faceColours, 12) == 0)
             return 0;
         char fileName[64];
         std::snprintf(fileName, sizeof(fileName), "frames/frame_%03d.ppm", frame);
@@ -92,6 +106,5 @@ int testCube(int a, int frameCount, double cameraX, double cameraY, double camer
     std::cout << "frames: " << frameCount << "\n";
     std::cout << "triangles: " << object.mesh().faceCount() << "\n";
     std::cout << "Average time per frame: " << milliseconds / frameCount << " ms\n";
-    std::cout << "gif file: " << gifFileName() << "\n";
     return 1;
 }

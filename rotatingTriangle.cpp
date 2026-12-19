@@ -23,13 +23,14 @@ int testRotatingTriangle(int a, int frameCount, double cameraX, double cameraY, 
     Matrix<double> depthBuffer(a, a);
     const double fullTurn = pi * 2.0;
     double side = a;
+    const int faceColours[1][3] = {{176, 196, 216}};
     std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
     for (int frame = 0; frame < frameCount; frame++) {
         clearFrame(colourBuffer, depthBuffer, a);
         double angle = fullTurn * frame / frameCount;
         object.setRotation(0.0, angle, 0.0);
         Mesh<double> screen = mvpPipeline(object, side, side, cameraX, cameraY, cameraZ, lookX, lookY, lookZ);
-        if (drawMeshEdges(colourBuffer, depthBuffer, a, screen) == 0)
+        if (drawMeshEdges(colourBuffer, depthBuffer, a, screen, faceColours, 1) == 0)
             return 0;
         char fileName[64];
         std::snprintf(fileName, sizeof(fileName), "frames/frame_%03d.ppm", frame);
@@ -41,6 +42,5 @@ int testRotatingTriangle(int a, int frameCount, double cameraX, double cameraY, 
     std::cout << "frames: " << frameCount << "\n";
     std::cout << "triangles: " << object.mesh().faceCount() << "\n";
     std::cout << "time per frame: " << milliseconds / frameCount << " ms\n";
-    std::cout << "gif file: " << gifFileName() << "\n";
     return 1;
 }

@@ -51,12 +51,12 @@ void showMenu() {
 
 int main() {
     std::cout << "Welcome to lab 2 in Geometry!\n";
-    double cameraX = 0.0;
-    double cameraY = 0.0;
+    double cameraX = 2.0;
+    double cameraY = 3.0;
     double cameraZ = 5.0;
-    double lookX = 0.0;
-    double lookY = 0.0;
-    double lookZ = -1.0;
+    double lookX = -2.0;
+    double lookY = -3.0;
+    double lookZ = -5.0;
     // askToChangeThree("Camera position", cameraX, cameraY, cameraZ);
     // askToChangeThree("Look direction", lookX, lookY, lookZ);
     while (true) {

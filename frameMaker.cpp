@@ -12,6 +12,7 @@ void setGifFileName(const char* name) {
         return;
     }
     std::snprintf(gifName, sizeof(gifName), "%s", name);
+
 }
 
 const char* gifFileName() {
